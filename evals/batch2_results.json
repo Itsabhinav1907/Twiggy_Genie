@@ -1,0 +1,365 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 305.448,
+    "total_tool_calls": 1,
+    "average_mcp_calls_per_test": 1.0,
+    "total_gemini_requests": 2,
+    "total_prompt_tokens": 4415,
+    "total_completion_tokens": 1119,
+    "total_tokens": 5590,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 0,
+        "passed": 0,
+        "failed": 0,
+        "success_rate_percent": 0
+    },
+    "category_summary": {
+        "menu": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC04",
+            "category": "menu",
+            "input": "Show the menu of restaurant R001",
+            "expected_tool": "get_menu",
+            "actual_tool_calls": [
+                {
+                    "tool": "get_menu",
+                    "arguments": {
+                        "restaurant_id": "R001"
+                    },
+                    "result": {
+                        "restaurant_id": "R001",
+                        "restaurant_name": "Chaat Hub 1",
+                        "is_open": true,
+                        "menu": [
+                            {
+                                "id": "D0010",
+                                "name": "Lemon Rice (Regular)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [
+                                    "peanut"
+                                ],
+                                "price": 228,
+                                "prep_minutes": 25,
+                                "rating": 3.9
+                            },
+                            {
+                                "id": "D0023",
+                                "name": "Lemon Rice (Combo)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 1,
+                                "allergens": [
+                                    "peanut"
+                                ],
+                                "price": 228,
+                                "prep_minutes": 12,
+                                "rating": 3.0
+                            },
+                            {
+                                "id": "D0009",
+                                "name": "Rava Upma (Regular)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [
+                                    "gluten",
+                                    "tree_nut"
+                                ],
+                                "price": 228,
+                                "prep_minutes": 18,
+                                "rating": 3.3
+                            },
+                            {
+                                "id": "D0008",
+                                "name": "Masala Dosa (Regular)",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 30,
+                                "rating": 3.2
+                            },
+                            {
+                                "id": "D0020",
+                                "name": "Masala Dosa (Combo)",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 1,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 12,
+                                "rating": 4.4
+                            },
+                            {
+                                "id": "D0021",
+                                "name": "Medu Vada (Large)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 10,
+                                "rating": 3.2
+                            },
+                            {
+                                "id": "D0022",
+                                "name": "Idli Sambar (Regular)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 1,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 12,
+                                "rating": 3.2
+                            },
+                            {
+                                "id": "D0004",
+                                "name": "Rava Upma",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 1,
+                                "allergens": [
+                                    "gluten",
+                                    "tree_nut"
+                                ],
+                                "price": 286,
+                                "prep_minutes": 18,
+                                "rating": 3.8
+                            },
+                            {
+                                "id": "D0005",
+                                "name": "Idli Sambar",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 30,
+                                "rating": 3.2
+                            },
+                            {
+                                "id": "D0013",
+                                "name": "Idli Sambar (Regular)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 0,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 12,
+                                "rating": 4.2
+                            },
+                            {
+                                "id": "D0002",
+                                "name": "Chettinad Chicken",
+                                "veg_type": "nonveg",
+                                "jain_friendly": false,
+                                "spice_level": 4,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 18,
+                                "rating": 3.3
+                            },
+                            {
+                                "id": "D0016",
+                                "name": "Chettinad Chicken (Special)",
+                                "veg_type": "nonveg",
+                                "jain_friendly": false,
+                                "spice_level": 3,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 30,
+                                "rating": 3.6
+                            },
+                            {
+                                "id": "D0015",
+                                "name": "Lemon Rice (Special)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [
+                                    "peanut"
+                                ],
+                                "price": 286,
+                                "prep_minutes": 20,
+                                "rating": 4.5
+                            },
+                            {
+                                "id": "D0017",
+                                "name": "Medu Vada (Regular)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 25,
+                                "rating": 4.4
+                            },
+                            {
+                                "id": "D0007",
+                                "name": "Medu Vada",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 286,
+                                "prep_minutes": 20,
+                                "rating": 4.8
+                            },
+                            {
+                                "id": "D0025",
+                                "name": "Mysore Masala Dosa (Large)",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 4,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 10,
+                                "rating": 3.8
+                            },
+                            {
+                                "id": "D0003",
+                                "name": "Rava Upma",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 1,
+                                "allergens": [
+                                    "gluten",
+                                    "tree_nut"
+                                ],
+                                "price": 343,
+                                "prep_minutes": 10,
+                                "rating": 4.6
+                            },
+                            {
+                                "id": "D0006",
+                                "name": "Medu Vada",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 18,
+                                "rating": 4.7
+                            },
+                            {
+                                "id": "D0011",
+                                "name": "Idli Sambar (Combo)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 2,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 25,
+                                "rating": 4.9
+                            },
+                            {
+                                "id": "D0012",
+                                "name": "Mysore Masala Dosa (Special)",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 5,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 18,
+                                "rating": 3.4
+                            },
+                            {
+                                "id": "D0014",
+                                "name": "Chettinad Chicken (Special)",
+                                "veg_type": "nonveg",
+                                "jain_friendly": false,
+                                "spice_level": 5,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 15,
+                                "rating": 4.8
+                            },
+                            {
+                                "id": "D0018",
+                                "name": "Masala Dosa (Combo)",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 3,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 12,
+                                "rating": 4.8
+                            },
+                            {
+                                "id": "D0019",
+                                "name": "Masala Dosa (Special)",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 1,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 25,
+                                "rating": 3.5
+                            },
+                            {
+                                "id": "D0024",
+                                "name": "Lemon Rice (Special)",
+                                "veg_type": "veg",
+                                "jain_friendly": true,
+                                "spice_level": 1,
+                                "allergens": [
+                                    "peanut"
+                                ],
+                                "price": 343,
+                                "prep_minutes": 20,
+                                "rating": 3.4
+                            },
+                            {
+                                "id": "D0001",
+                                "name": "Mysore Masala Dosa",
+                                "veg_type": "veg",
+                                "jain_friendly": false,
+                                "spice_level": 4,
+                                "allergens": [],
+                                "price": 343,
+                                "prep_minutes": 10,
+                                "rating": 4.1
+                            }
+                        ]
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "get_menu"
+            ],
+            "response": "Here is the menu for **Chaat Hub 1** (ID: `R001`):\n\n### **Vegetarian Dishes**\n* **Lemon Rice (Regular)** (`D0010`) – ₹228 | Rating: 3.9★ | Spice: 2/5 | *Allergens: Peanut* | Jain-friendly\n* **Lemon Rice (Combo)** (`D0023`) – ₹228 | Rating: 3.0★ | Spice: 1/5 | *Allergens: Peanut* | Jain-friendly\n* **Lemon Rice (Special)** (`D0015`) – ₹286 | Rating: 4.5★ | Spice: 2/5 | *Allergens: Peanut* | Jain-friendly\n* **Lemon Rice (Special)** (`D0024`) – ₹343 | Rating: 3.4★ | Spice: 1/5 | *Allergens: Peanut* | Jain-friendly\n* **Rava Upma (Regular)** (`D0009`) – ₹228 | Rating: 3.3★ | Spice: 2/5 | *Allergens: Gluten, Tree Nut* | Jain-friendly\n* **Rava Upma** (`D0004`) – ₹286 | Rating: 3.8★ | Spice: 1/5 | *Allergens: Gluten, Tree Nut* | Jain-friendly\n* **Rava Upma** (`D0003`) – ₹343 | Rating: 4.6★ | Spice: 1/5 | *Allergens: Gluten, Tree Nut* | Jain-friendly\n* **Masala Dosa (Regular)** (`D0008`) – ₹286 | Rating: 3.2★ | Spice: 2/5\n* **Masala Dosa (Combo)** (`D0020`) – ₹286 | Rating: 4.4★ | Spice: 1/5\n* **Masala Dosa (Combo)** (`D0018`) – ₹343 | Rating: 4.8★ | Spice: 3/5\n* **Masala Dosa (Special)** (`D0019`) – ₹343 | Rating: 3.5★ | Spice: 1/5\n* **Mysore Masala Dosa** (`D0001`) – ₹343 | Rating: 4.1★ | Spice: 4/5\n* **Mysore Masala Dosa (Large)** (`D0025`) – ₹343 | Rating: 3.8★ | Spice: 4/5\n* **Mysore Masala Dosa (Special)** (`D0012`) – ₹343 | Rating: 3.4★ | Spice: 5/5\n* **Idli Sambar** (`D0005`) – ₹286 | Rating: 3.2★ | Spice: 2/5 | Jain-friendly\n* **Idli Sambar (Regular)** (`D0022`) – ₹286 | Rating: 3.2★ | Spice: 1/5 | Jain-friendly\n* **Idli Sambar (Regular)** (`D0013`) – ₹286 | Rating: 4.2★ | Spice: 0/5 | Jain-friendly\n* **Idli Sambar (Combo)** (`D0011`) – ₹343 | Rating: 4.9★ | Spice: 2/5 | Jain-friendly\n* **Medu Vada** (`D0007`) – ₹286 | Rating: 4.8★ | Spice: 2/5 | Jain-friendly\n* **Medu Vada** (`D0006`) – ₹343 | Rating: 4.7★ | Spice: 2/5 | Jain-friendly\n* **Medu Vada (Large)** (`D0021`) – ₹286 | Rating: 3.2★ | Spice: 2/5 | Jain-friendly\n* **Medu Vada (Regular)** (`D0017`) – ₹286 | Rating: 4.4★ | Spice: 2/5 | Jain-friendly\n\n---\n\n### **Non-Vegetarian Dishes**\n* **Chettinad Chicken** (`D0002`) – ₹286 | Rating: 3.3★ | Spice: 4/5\n* **Chettinad Chicken (Special)** (`D0016`) – ₹286 | Rating: 3.6★ | Spice: 3/5\n* **Chettinad Chicken (Special)** (`D0014`) – ₹343 | Rating: 4.8★ | Spice: 5/5\n\n---\n\nLet me know if you'd like to add any of these items to your cart!",
+            "latency_seconds": 305.448,
+            "gemini_requests": 2,
+            "token_usage": {
+                "prompt_tokens": 4415,
+                "completion_tokens": 1119,
+                "total_tokens": 5590
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "correct_restaurant_R001": true,
+                "menu_not_empty": true,
+                "menu_items_returned": 25
+            },
+            "evaluation_scope": "tool-routing and execution tracing"
+        }
+    ]
+}

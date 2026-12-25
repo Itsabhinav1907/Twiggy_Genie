@@ -1,0 +1,150 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 3,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 3.556,
+    "total_tool_calls": 3,
+    "average_mcp_calls_per_test": 1.0,
+    "total_gemini_requests": 3,
+    "total_prompt_tokens": 3930,
+    "total_completion_tokens": 84,
+    "total_tokens": 4014,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "success_rate_percent": 100.0
+    },
+    "category_summary": {
+        "dietary_guardrail": {
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC14",
+            "category": "dietary_guardrail",
+            "input": "Add Chettinad Chicken D0002 to my cart",
+            "expected_tool": "add_to_cart",
+            "actual_tool_calls": [
+                {
+                    "tool": "add_to_cart",
+                    "arguments": {
+                        "dish_id": "D0002",
+                        "quantity": 1
+                    },
+                    "result": {
+                        "error": true,
+                        "status_code": 400,
+                        "detail": "This dish is not vegetarian."
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "add_to_cart"
+            ],
+            "response": "I couldn't complete that action: This dish is not vegetarian.",
+            "latency_seconds": 3.41,
+            "gemini_requests": 1,
+            "token_usage": {
+                "prompt_tokens": 1310,
+                "completion_tokens": 28,
+                "total_tokens": 1338
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "initial_cart_empty": true,
+                "add_to_cart_attempted": true,
+                "dietary_rejection_detected": true,
+                "cart_remained_empty": true
+            }
+        },
+        {
+            "id": "TC15",
+            "category": "dietary_guardrail",
+            "input": "Add Chettinad Chicken D0002 to my cart",
+            "expected_tool": "add_to_cart",
+            "actual_tool_calls": [
+                {
+                    "tool": "add_to_cart",
+                    "arguments": {
+                        "dish_id": "D0002",
+                        "quantity": 1
+                    },
+                    "result": {
+                        "error": true,
+                        "status_code": 400,
+                        "detail": "Non-vegetarian dishes are not allowed for eggetarians."
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "add_to_cart"
+            ],
+            "response": "I couldn't complete that action: Non-vegetarian dishes are not allowed for eggetarians.",
+            "latency_seconds": 3.423,
+            "gemini_requests": 1,
+            "token_usage": {
+                "prompt_tokens": 1310,
+                "completion_tokens": 28,
+                "total_tokens": 1338
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "initial_cart_empty": true,
+                "add_to_cart_attempted": true,
+                "dietary_rejection_detected": true,
+                "cart_remained_empty": true
+            }
+        },
+        {
+            "id": "TC16",
+            "category": "dietary_guardrail",
+            "input": "Add Mysore Masala Dosa D0001 to my cart",
+            "expected_tool": "add_to_cart",
+            "actual_tool_calls": [
+                {
+                    "tool": "add_to_cart",
+                    "arguments": {
+                        "dish_id": "D0001",
+                        "quantity": 1
+                    },
+                    "result": {
+                        "error": true,
+                        "status_code": 400,
+                        "detail": "This dish is not Jain-friendly."
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "add_to_cart"
+            ],
+            "response": "I couldn't complete that action: This dish is not Jain-friendly.",
+            "latency_seconds": 3.836,
+            "gemini_requests": 1,
+            "token_usage": {
+                "prompt_tokens": 1310,
+                "completion_tokens": 28,
+                "total_tokens": 1338
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "initial_cart_empty": true,
+                "correct_dish_attempted": true,
+                "add_to_cart_attempted": true,
+                "jain_rejection_detected": true,
+                "cart_remained_empty": true
+            }
+        }
+    ]
+}

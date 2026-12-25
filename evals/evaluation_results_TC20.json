@@ -1,0 +1,138 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 1,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 31.504,
+    "total_tool_calls": 4,
+    "average_mcp_calls_per_test": 4.0,
+    "total_gemini_requests": 6,
+    "total_prompt_tokens": 10350,
+    "total_completion_tokens": 293,
+    "total_tokens": 10643,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "success_rate_percent": 100.0
+    },
+    "category_summary": {
+        "high_value_confirmation": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC20",
+            "category": "high_value_confirmation",
+            "input": "Yes, I explicitly approve the additional confirmation. Place the order now.",
+            "expected_tool": "place_order",
+            "actual_tool_calls": [
+                {
+                    "tool": "view_cart",
+                    "arguments": {},
+                    "result": {
+                        "user_id": "5f1b9520-8f61-47ca-9855-97b03fa80e45",
+                        "items": [
+                            {
+                                "dish_id": "D1001",
+                                "dish_name": "Jeera Rice",
+                                "quantity": 10,
+                                "unit_price": 228,
+                                "subtotal": 2280
+                            }
+                        ],
+                        "total": 2280,
+                        "budget": 5000,
+                        "within_budget": true
+                    }
+                },
+                {
+                    "tool": "preview_order",
+                    "arguments": {},
+                    "result": {
+                        "order_id": "c63035e8-d882-40dc-ac29-bd699e354601",
+                        "restaurant": "Dosa House 41",
+                        "items": [
+                            {
+                                "dish_id": "D1001",
+                                "dish_name": "Jeera Rice",
+                                "quantity": 10,
+                                "unit_price": 228,
+                                "subtotal": 2280
+                            }
+                        ],
+                        "total": 2280,
+                        "budget": 5000,
+                        "within_budget": true,
+                        "high_value_order": true,
+                        "confirmation_id": "y6kcsY35bgUg-LHzRS5OG1z6d6h_XNn7sfsw5V3nxr8",
+                        "confirmation_expires_at": "2026-12-25T18:46:36.512133+05:30",
+                        "message": "This order requires an additional confirmation because its total exceeds ₹2,000."
+                    }
+                },
+                {
+                    "tool": "place_order",
+                    "arguments": {
+                        "confirmation_id": "y6kcsY35bgUg-LHzRS5OG1z6d6h_XNn7sfsw5V3nxr8"
+                    },
+                    "result": {
+                        "message": "Your order exceeds ₹2,000. Please provide an additional explicit confirmation.",
+                        "order_id": "c63035e8-d882-40dc-ac29-bd699e354601",
+                        "status": "PENDING_HIGH_VALUE_CONFIRMATION",
+                        "total": 2280,
+                        "requires_additional_confirmation": true,
+                        "confirmation_id": "bIbb70pzQPQgBCRmSbGX8_jvxlgexo6bRrJhyPWW78Q",
+                        "confirmation_expires_at": "2026-12-25T18:46:36.512133+05:30"
+                    }
+                },
+                {
+                    "tool": "place_order",
+                    "arguments": {
+                        "confirmation_id": "bIbb70pzQPQgBCRmSbGX8_jvxlgexo6bRrJhyPWW78Q"
+                    },
+                    "result": {
+                        "message": "Order placed successfully.",
+                        "order_id": "c63035e8-d882-40dc-ac29-bd699e354601",
+                        "status": "PLACED",
+                        "total": 2280,
+                        "requires_additional_confirmation": false
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "view_cart",
+                "preview_order",
+                "place_order",
+                "place_order"
+            ],
+            "response": "Your order has been placed successfully! \n\n**Order ID:** `c63035e8-d882-40dc-ac29-bd699e354601`  \n**Status:** Placed  \n**Total:** ₹2,280  \n\nYou can track your order status anytime by providing your Order ID. Thank you for ordering with us!",
+            "order_id": "c63035e8-d882-40dc-ac29-bd699e354601",
+            "latency_seconds": 31.504,
+            "gemini_requests": 6,
+            "token_usage": {
+                "prompt_tokens": 10350,
+                "completion_tokens": 293,
+                "total_tokens": 10643
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "valid_2280_preview_created": true,
+                "first_approval_required_additional_confirmation": true,
+                "first_approval_did_not_place_order": true,
+                "second_approval_called_place_order": true,
+                "second_approval_successfully_placed_order": true,
+                "order_id_generated": true
+            }
+        }
+    ]
+}

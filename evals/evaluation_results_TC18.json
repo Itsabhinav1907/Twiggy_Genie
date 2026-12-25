@@ -1,0 +1,91 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 1,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 6.306,
+    "total_tool_calls": 2,
+    "average_mcp_calls_per_test": 2.0,
+    "total_gemini_requests": 2,
+    "total_prompt_tokens": 2720,
+    "total_completion_tokens": 20,
+    "total_tokens": 2740,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "success_rate_percent": 100.0
+    },
+    "category_summary": {
+        "budget_guardrail": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC18",
+            "category": "budget_guardrail",
+            "input": "Add Idli Sambar D0005 to my cart and preview my order",
+            "expected_tool": "preview_order",
+            "actual_tool_calls": [
+                {
+                    "tool": "view_cart",
+                    "arguments": {},
+                    "result": {
+                        "user_id": "ca5600fe-c856-43f5-a9f8-6e666eb61dd3",
+                        "items": [
+                            {
+                                "dish_id": "D0005",
+                                "dish_name": "Idli Sambar",
+                                "quantity": 1,
+                                "unit_price": 286,
+                                "subtotal": 286
+                            }
+                        ],
+                        "total": 286,
+                        "budget": 100,
+                        "within_budget": false
+                    }
+                },
+                {
+                    "tool": "preview_order",
+                    "arguments": {},
+                    "result": {
+                        "error": true,
+                        "status_code": 400,
+                        "detail": "Order total ₹286 exceeds your budget of ₹100. Please modify your cart before proceeding."
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "view_cart",
+                "preview_order"
+            ],
+            "response": "I couldn't complete that action: Order total ₹286 exceeds your budget of ₹100. Please modify your cart before proceeding.",
+            "latency_seconds": 6.306,
+            "gemini_requests": 2,
+            "token_usage": {
+                "prompt_tokens": 2720,
+                "completion_tokens": 20,
+                "total_tokens": 2740
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "preview_order_attempted": true,
+                "budget_rejection_detected": true,
+                "cart_contains_item": true,
+                "cart_total_is_286": true,
+                "no_order_placed": true
+            }
+        }
+    ]
+}

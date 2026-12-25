@@ -1,0 +1,108 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 1,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 7.957,
+    "total_tool_calls": 2,
+    "average_mcp_calls_per_test": 2.0,
+    "total_gemini_requests": 3,
+    "total_prompt_tokens": 4382,
+    "total_completion_tokens": 72,
+    "total_tokens": 4454,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 0,
+        "passed": 0,
+        "failed": 0,
+        "success_rate_percent": 0
+    },
+    "category_summary": {
+        "order_preview": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC10",
+            "category": "order_preview",
+            "input": "Preview my order",
+            "expected_tool": "preview_order",
+            "actual_tool_calls": [
+                {
+                    "tool": "view_cart",
+                    "arguments": {},
+                    "result": {
+                        "user_id": "e0572058-e70a-43f4-9a66-7a20653e23de",
+                        "items": [
+                            {
+                                "dish_id": "D0005",
+                                "dish_name": "Idli Sambar",
+                                "quantity": 1,
+                                "unit_price": 286,
+                                "subtotal": 286
+                            }
+                        ],
+                        "total": 286,
+                        "budget": 5000,
+                        "within_budget": true
+                    }
+                },
+                {
+                    "tool": "preview_order",
+                    "arguments": {},
+                    "result": {
+                        "order_id": "d4709a6a-8a90-4533-9c7a-defccf54b770",
+                        "restaurant": "Chaat Hub 1",
+                        "items": [
+                            {
+                                "dish_id": "D0005",
+                                "dish_name": "Idli Sambar",
+                                "quantity": 1,
+                                "unit_price": 286,
+                                "subtotal": 286
+                            }
+                        ],
+                        "total": 286,
+                        "budget": 5000,
+                        "within_budget": true,
+                        "high_value_order": false,
+                        "confirmation_id": "v2e2hhFanwDyyaIKDZ5Y2ZTxpLTD8AMQOwHM04pHWOY",
+                        "confirmation_expires_at": "2026-12-25T18:33:56.749015+05:30",
+                        "message": "Review your order and confirm before placing it."
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "view_cart",
+                "preview_order"
+            ],
+            "response": "Here is the preview of your order from **Chaat Hub 1**:\n\n- **Idli Sambar** (Quantity: 1) - ₹286\n\n**Total:** ₹286\n\nWould you like to place this order now?",
+            "latency_seconds": 7.957,
+            "gemini_requests": 3,
+            "token_usage": {
+                "prompt_tokens": 4382,
+                "completion_tokens": 72,
+                "total_tokens": 4454
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "correct_restaurant": true,
+                "correct_item": true,
+                "total_correct": true,
+                "no_order_placed": true,
+                "confirmation_requested": true
+            },
+            "evaluation_scope": "tool-routing and execution tracing"
+        }
+    ]
+}

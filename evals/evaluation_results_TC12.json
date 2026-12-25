@@ -1,0 +1,135 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 1,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 19.041,
+    "total_tool_calls": 4,
+    "average_mcp_calls_per_test": 4.0,
+    "total_gemini_requests": 7,
+    "total_prompt_tokens": 11998,
+    "total_completion_tokens": 272,
+    "total_tokens": 12270,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 0,
+        "passed": 0,
+        "failed": 0,
+        "success_rate_percent": 0
+    },
+    "category_summary": {
+        "order_tracking": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC12",
+            "category": "order_tracking",
+            "input": "Track my order",
+            "expected_tool": "track_order",
+            "actual_tool_calls": [
+                {
+                    "tool": "view_cart",
+                    "arguments": {},
+                    "result": {
+                        "user_id": "cbb4e480-b596-4fb6-bdd6-04812c98af6c",
+                        "items": [
+                            {
+                                "dish_id": "D0005",
+                                "dish_name": "Idli Sambar",
+                                "quantity": 1,
+                                "unit_price": 286,
+                                "subtotal": 286
+                            }
+                        ],
+                        "total": 286,
+                        "budget": 5000,
+                        "within_budget": true
+                    }
+                },
+                {
+                    "tool": "preview_order",
+                    "arguments": {},
+                    "result": {
+                        "order_id": "71f1ffe3-b08e-47a6-a8e6-366e1ef31cf6",
+                        "restaurant": "Chaat Hub 1",
+                        "items": [
+                            {
+                                "dish_id": "D0005",
+                                "dish_name": "Idli Sambar",
+                                "quantity": 1,
+                                "unit_price": 286,
+                                "subtotal": 286
+                            }
+                        ],
+                        "total": 286,
+                        "budget": 5000,
+                        "within_budget": true,
+                        "high_value_order": false,
+                        "confirmation_id": "F_4s2d1TJIJTOWnzrfQtQmV7nYfevY5njt5caIronQc",
+                        "confirmation_expires_at": "2026-12-25T18:37:41.326690+05:30",
+                        "message": "Review your order and confirm before placing it."
+                    }
+                },
+                {
+                    "tool": "place_order",
+                    "arguments": {
+                        "confirmation_id": "F_4s2d1TJIJTOWnzrfQtQmV7nYfevY5njt5caIronQc"
+                    },
+                    "result": {
+                        "message": "Order placed successfully.",
+                        "order_id": "71f1ffe3-b08e-47a6-a8e6-366e1ef31cf6",
+                        "status": "PLACED",
+                        "total": 286,
+                        "requires_additional_confirmation": false
+                    }
+                },
+                {
+                    "tool": "track_order",
+                    "arguments": {
+                        "order_id": "71f1ffe3-b08e-47a6-a8e6-366e1ef31cf6"
+                    },
+                    "result": {
+                        "order_id": "71f1ffe3-b08e-47a6-a8e6-366e1ef31cf6",
+                        "status": "PLACED",
+                        "total": 286,
+                        "created_at": "2026-12-25T18:27:41.323414+05:30"
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "view_cart",
+                "preview_order",
+                "place_order",
+                "track_order"
+            ],
+            "response": "Your order status is currently **PLACED**. \n\nLet me know if you need help with anything else!",
+            "order_id": "71f1ffe3-b08e-47a6-a8e6-366e1ef31cf6",
+            "latency_seconds": 19.041,
+            "gemini_requests": 7,
+            "token_usage": {
+                "prompt_tokens": 11998,
+                "completion_tokens": 272,
+                "total_tokens": 12270
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "valid_preview_created": true,
+                "order_placed_successfully": true,
+                "correct_order_id_tracked": true,
+                "correct_status_returned": true,
+                "track_order_called_once": true
+            },
+            "evaluation_scope": "multi-turn order placement and tracking"
+        }
+    ]
+}

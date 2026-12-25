@@ -1,0 +1,29 @@
+# Python environment and cache
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+disposable_test_token.txt
+
+# Frontend dependencies and builds
+.next/
+node_modules/
+dist/
+build/
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db
+mcp_server/disposable_test_token.txt
+empty/
+frontend/frontend-history.bundle
+frontend/frontend-history.bundle
+frontend/page_code.txt

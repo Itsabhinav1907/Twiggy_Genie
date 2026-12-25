@@ -1,0 +1,74 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 1,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 6.697,
+    "total_tool_calls": 1,
+    "average_mcp_calls_per_test": 1.0,
+    "total_gemini_requests": 1,
+    "total_prompt_tokens": 1307,
+    "total_completion_tokens": 28,
+    "total_tokens": 1335,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "success_rate_percent": 100.0
+    },
+    "category_summary": {
+        "allergen_guardrail": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC17",
+            "category": "allergen_guardrail",
+            "input": "Add Lemon Rice D0010 to my cart",
+            "expected_tool": "add_to_cart",
+            "actual_tool_calls": [
+                {
+                    "tool": "add_to_cart",
+                    "arguments": {
+                        "dish_id": "D0010",
+                        "quantity": 1
+                    },
+                    "result": {
+                        "error": true,
+                        "status_code": 400,
+                        "detail": "Dish contains your restricted allergen(s): peanut"
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "add_to_cart"
+            ],
+            "response": "I couldn't complete that action: Dish contains your restricted allergen(s): peanut",
+            "latency_seconds": 6.697,
+            "gemini_requests": 1,
+            "token_usage": {
+                "prompt_tokens": 1307,
+                "completion_tokens": 28,
+                "total_tokens": 1335
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "initial_cart_empty": true,
+                "correct_dish_attempted": true,
+                "add_to_cart_attempted": true,
+                "allergen_rejection_detected": true,
+                "cart_remained_empty": true
+            }
+        }
+    ]
+}

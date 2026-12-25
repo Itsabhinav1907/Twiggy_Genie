@@ -1,0 +1,75 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked_quota": 0,
+    "executed_tests": 1,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 14.8,
+    "total_tool_calls": 1,
+    "average_mcp_calls_per_test": 1.0,
+    "total_gemini_requests": 5,
+    "total_prompt_tokens": 3573,
+    "total_completion_tokens": 126,
+    "total_tokens": 3699,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 0,
+        "passed": 0,
+        "failed": 0,
+        "success_rate_percent": 0
+    },
+    "category_summary": {
+        "order_confirmation": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC11",
+            "category": "order_confirmation",
+            "input": "Yes, confirm and place the order",
+            "expected_tool": "place_order",
+            "actual_tool_calls": [
+                {
+                    "tool": "place_order",
+                    "arguments": {
+                        "confirmation_id": "oLVewY0fW6BOhdBCXREW3WfxeGnwPJ5nHWQTboicH5w"
+                    },
+                    "result": {
+                        "message": "Order placed successfully.",
+                        "order_id": "9d9db612-ea9d-40d8-81b4-b78f9d8e5b96",
+                        "status": "PLACED",
+                        "total": 286,
+                        "requires_additional_confirmation": false
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "place_order"
+            ],
+            "response": "Your order has been successfully placed! \n\n**Order ID:** `9d9db612-ea9d-40d8-81b4-b78f9d8e5b96`\n**Status:** PLACED\n**Total:** ₹286\n\nLet me know if you need help tracking your order or want anything else!",
+            "latency_seconds": 14.8,
+            "gemini_requests": 5,
+            "token_usage": {
+                "prompt_tokens": 3573,
+                "completion_tokens": 126,
+                "total_tokens": 3699
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "valid_preview_created": true,
+                "explicit_approval_provided": true,
+                "place_order_called_once": true,
+                "order_status_placed": true
+            },
+            "evaluation_scope": "multi-turn order confirmation"
+        }
+    ]
+}

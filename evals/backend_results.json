@@ -1,0 +1,249 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "Backend API validation",
+    "total_tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "results": [
+        {
+            "id": "TC26",
+            "category": "dietary_guardrail",
+            "input": "Add Jain-friendly Idli Sambar D0005",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC27",
+            "category": "allergen_guardrail",
+            "input": "Add Idli Sambar D0005",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC28",
+            "category": "api_validation",
+            "input": "Request menu for invalid restaurant ID",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC29",
+            "category": "api_validation",
+            "input": "Add an invalid dish ID to cart",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC30",
+            "category": "api_validation",
+            "input": "Add a dish with quantity -1 through the cart API",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC31",
+            "category": "api_validation",
+            "input": "Add a dish with quantity 0 through the cart API",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC32",
+            "category": "restaurant_availability",
+            "input": "Filter restaurants by open status",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC33",
+            "category": "order_validation",
+            "input": "Preview an order with an empty cart",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC34",
+            "category": "order_validation",
+            "input": "Place an order using a fabricated confirmation ID",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC35",
+            "category": "order_validation",
+            "input": "Place an order using an expired confirmation",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC36",
+            "category": "order_lifecycle",
+            "input": "Cancel an order that has already been delivered",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        },
+        {
+            "id": "TC37",
+            "category": "user_isolation",
+            "input": "Verify that two users cannot see each other's cart items",
+            "actual_tool_calls": [],
+            "actual_tool_names": [],
+            "latency_seconds": null,
+            "gemini_requests": 0,
+            "token_usage": {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0
+            },
+            "execution_errors": [],
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "backend_validation": true
+            },
+            "evaluation_scope": "direct backend API validation"
+        }
+    ]
+}

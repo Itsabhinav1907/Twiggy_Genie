@@ -1,0 +1,113 @@
+{
+    "project": "Twiggy Genie",
+    "evaluation_type": "MCP tool routing, execution tracing, semantic validation and guardrail evaluation",
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 366.947,
+    "total_tool_calls": 3,
+    "average_mcp_calls_per_test": 3.0,
+    "total_gemini_requests": 6,
+    "total_prompt_tokens": 11206,
+    "total_completion_tokens": 351,
+    "total_tokens": 11920,
+    "total_execution_errors": 0,
+    "guardrail_evaluation": {
+        "total_guardrail_tests": 0,
+        "passed": 0,
+        "failed": 0,
+        "success_rate_percent": 0
+    },
+    "category_summary": {
+        "order_tracking": {
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "success_rate_percent": 100.0
+        }
+    },
+    "cost_estimation": "Not calculated: verified model pricing configuration has not been added.",
+    "results": [
+        {
+            "id": "TC12",
+            "category": "order_tracking",
+            "input": "Track my order",
+            "expected_tool": "track_order",
+            "actual_tool_calls": [
+                {
+                    "tool": "preview_order",
+                    "arguments": {},
+                    "result": {
+                        "order_id": "7d311254-9105-40d2-b0e8-012dc67f5341",
+                        "restaurant": "Chaat Hub 1",
+                        "items": [
+                            {
+                                "dish_id": "D0005",
+                                "dish_name": "Idli Sambar",
+                                "quantity": 1,
+                                "unit_price": 286,
+                                "subtotal": 286
+                            }
+                        ],
+                        "total": 286,
+                        "budget": 5000,
+                        "within_budget": true,
+                        "high_value_order": false,
+                        "confirmation_id": "sqdwpQe9KpYpdRRzwIymSbjsTWy5p-Ik-ftTL22dMVA",
+                        "confirmation_expires_at": "2026-12-24T15:40:40.449651+05:30",
+                        "message": "Review your order and confirm before placing it."
+                    }
+                },
+                {
+                    "tool": "place_order",
+                    "arguments": {
+                        "confirmation_id": "sqdwpQe9KpYpdRRzwIymSbjsTWy5p-Ik-ftTL22dMVA"
+                    },
+                    "result": {
+                        "message": "Order placed successfully.",
+                        "order_id": "7d311254-9105-40d2-b0e8-012dc67f5341",
+                        "status": "PLACED",
+                        "total": 286,
+                        "requires_additional_confirmation": false
+                    }
+                },
+                {
+                    "tool": "track_order",
+                    "arguments": {
+                        "order_id": "7d311254-9105-40d2-b0e8-012dc67f5341"
+                    },
+                    "result": {
+                        "order_id": "7d311254-9105-40d2-b0e8-012dc67f5341",
+                        "status": "PLACED",
+                        "total": 286,
+                        "created_at": "2026-12-24T15:30:40.389053+05:30"
+                    }
+                }
+            ],
+            "actual_tool_names": [
+                "preview_order",
+                "place_order",
+                "track_order"
+            ],
+            "response": "Here is the current status of your order:\n\n- **Order ID:** `7d311254-9105-40d2-b0e8-012dc67f5341`\n- **Status:** **Placed**\n- **Total Amount:** ₹286\n- **Ordered At:** December 24, 2026, 3:30 PM",
+            "order_id": "7d311254-9105-40d2-b0e8-012dc67f5341",
+            "latency_seconds": 366.947,
+            "gemini_requests": 6,
+            "token_usage": {
+                "prompt_tokens": 11206,
+                "completion_tokens": 351,
+                "total_tokens": 11920
+            },
+            "passed_initial_check": true,
+            "semantic_checks": {
+                "valid_preview_created": true,
+                "order_placed_successfully": true,
+                "correct_order_id_tracked": true,
+                "correct_status_returned": true,
+                "track_order_called_once": true
+            },
+            "evaluation_scope": "multi-turn order placement and tracking"
+        }
+    ]
+}
