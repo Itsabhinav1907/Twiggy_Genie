@@ -1,7 +1,7 @@
 # Python environment and cache
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 *.log
 
@@ -9,12 +9,11 @@ __pycache__/
 .env
 .env.*
 !.env.example
-backend/.env
 disposable_test_token.txt
 
 # Frontend dependencies and builds
-.next/
 node_modules/
+.next/
 dist/
 build/
 
@@ -22,8 +21,8 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
-mcp_server/disposable_test_token.txt
+
+# Temporary and generated files
 empty/
-frontend/frontend-history.bundle
 frontend/frontend-history.bundle
 frontend/page_code.txt
