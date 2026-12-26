@@ -31,3 +31,4 @@ frontend/page_code.txt
 backend/agent_backup.py
 project-structure.txt
 requirements-current.txt
+.venv-audit/

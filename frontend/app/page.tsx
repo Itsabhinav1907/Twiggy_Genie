@@ -1,4 +1,5 @@
 "use client";
+import { inspectRestaurantDescription } from "../lib/content-safety";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -42,7 +43,10 @@ function isRestaurant(value: unknown): value is Restaurant {
     typeof item.name === "string" &&
     typeof item.city === "string" &&
     typeof item.cuisine === "string" &&
+    typeof item.description === "string" &&
+    item.description.length <= 2000 &&
     typeof item.rating === "number" &&
+    Number.isFinite(item.rating) &&
     typeof item.is_open === "boolean" &&
     typeof item.price_band === "number"
   );
@@ -700,11 +704,27 @@ async function sendMessage() {
                         </span>
                       </div>
 
-                      {restaurant.description && (
-                        <p className="mt-3 line-clamp-2 text-sm leading-6 text-gray-600">
-                          {restaurant.description}
-                        </p>
-                      )}
+                      {(() => {
+                        const description = inspectRestaurantDescription(
+                          restaurant.description
+                        );
+
+                        if (!description.text) return null;
+
+                        if (description.suspicious) {
+                          return (
+                            <p className="mt-3 text-xs text-amber-700">
+                              Restaurant description unavailable pending review.
+                            </p>
+                          );
+                        }
+
+                        return (
+                          <p className="mt-3 line-clamp-2 text-sm leading-6 text-gray-600">
+                            {description.text}
+                          </p>
+                        );
+                      })()}
 
                       <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3">
                         <div>

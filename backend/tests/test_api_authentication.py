@@ -4,6 +4,7 @@ import uuid
 import httpx
 import pytest
 from backend.app.routes import cart as cart_route
+from backend.app.routes import order_tracking as tracking_route
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -497,6 +498,107 @@ async def test_order_placement_rate_limit(api_data, monkeypatch):
             json={
                 "confirmation_id": "test-confirmation-123456789"
             },
+        )
+
+        assert response.status_code == 429
+
+    finally:
+        limiter._storage.reset()
+
+@pytest.mark.anyio
+async def test_simulation_is_blocked_in_production(api_data, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+
+    response = await make_request(
+        "POST",
+        f"/api/orders/{api_data['order'].id}/simulate",
+        token="user-b-test-token",
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Endpoint not found."
+
+
+@pytest.mark.anyio
+async def test_simulation_is_blocked_when_app_env_is_missing(
+    api_data, monkeypatch
+):
+    monkeypatch.delenv("APP_ENV", raising=False)
+
+    response = await make_request(
+        "POST",
+        f"/api/orders/{api_data['order'].id}/simulate",
+        token="user-b-test-token",
+    )
+
+    assert response.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_user_cannot_simulate_another_users_order(
+    api_data, monkeypatch
+):
+    monkeypatch.setenv("APP_ENV", "development")
+
+    response = await make_request(
+        "POST",
+        f"/api/orders/{api_data['order'].id}/simulate",
+        token="user-a-test-token",
+    )
+
+    assert response.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_simulation_works_in_development(api_data, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+
+    order = api_data["order"]
+    order.status = "PLACED"
+    api_data["db"].commit()
+
+    response = await make_request(
+        "POST",
+        f"/api/orders/{order.id}/simulate",
+        token="user-b-test-token",
+    )
+
+    assert response.status_code == 200
+
+    api_data["db"].refresh(order)
+    assert order.status == "ACCEPTED"
+
+
+@pytest.mark.anyio
+async def test_cancel_order_rate_limit(api_data, monkeypatch):
+    limiter._storage.reset()
+
+    def fake_cancel_user_order(db, user, order_id):
+        return {"status": "CANCELLED"}
+
+    monkeypatch.setattr(
+        tracking_route,
+        "cancel_user_order",
+        fake_cancel_user_order,
+    )
+
+    try:
+        for attempt in range(5):
+            response = await make_request(
+                "POST",
+                f"/api/orders/{api_data['order'].id}/cancel",
+                token="user-b-test-token",
+            )
+
+            assert response.status_code == 200, (
+                f"Request {attempt + 1} returned "
+                f"{response.status_code}: {response.text}"
+            )
+
+        response = await make_request(
+            "POST",
+            f"/api/orders/{api_data['order'].id}/cancel",
+            token="user-b-test-token",
         )
 
         assert response.status_code == 429
