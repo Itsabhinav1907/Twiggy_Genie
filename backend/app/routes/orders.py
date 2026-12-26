@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from backend.app.routes import orders as orders_route
+
 from backend.app.database import get_db
 from backend.app.models import User
 from backend.app.rate_limit import limiter

@@ -615,23 +615,6 @@ async function sendMessage() {
                   ) : (
                     message.content
                   )}
-                  {message.toolCalls && message.toolCalls.length > 0 && (
-                    <div className="mt-3 border-t border-gray-300 pt-2">
-                      <p className="text-xs font-semibold text-gray-500">
-                        MCP tools used
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-2">
-                        {message.toolCalls.map((tool, toolIndex) => (
-                          <span
-                            key={`${tool}-${toolIndex}`}
-                            className="rounded-full bg-white px-2 py-1 text-xs text-gray-700"
-                          >
-                            {tool}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             ))}
@@ -678,7 +661,7 @@ async function sendMessage() {
                       key={restaurant.id}
                       className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
                         selectedRestaurantId === restaurant.id
-                          ? "border-[#9bb64a] ring-2 ring-[#e9f0d9]"
+                          ? "sm:col-span-2 border-[#9bb64a] ring-2 ring-[#e9f0d9]"
                           : "border-gray-200"
                       }`}
                     >
@@ -750,152 +733,135 @@ async function sendMessage() {
                           {selectedRestaurantId === restaurant.id
                             ? "Hide Menu ↑"
                             : "View Menu →"}
-                        </button>
+                                                </button>
                       </div>
+
+                      {selectedRestaurantId === restaurant.id && (
+                        <section className="mt-5 w-full min-w-0 rounded-2xl border border-[#dce6c8] bg-[#fbfcf8] p-4 shadow-sm">
+                          <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wider text-[#70864b]">
+                                Restaurant Menu
+                              </p>
+                              <h3 className="mt-1 text-lg font-bold text-gray-900">
+                                {restaurant.name}
+                              </h3>
+                            </div>
+
+                            <button
+                              onClick={() => {
+                                setSelectedRestaurantId(null);
+                                setMenu(null);
+                                setMenuError("");
+                              }}
+                              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700"
+                            >
+                              Close ×
+                            </button>
+                          </div>
+
+                          {menuLoading && (
+                            <p className="py-6 text-center text-sm text-gray-500">
+                              Loading menu...
+                            </p>
+                          )}
+
+                          {menuError && (
+                            <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">
+                              {menuError}
+                            </p>
+                          )}
+
+                          {menu && menu.restaurant_id === restaurant.id && (
+                            <>
+                              <div className="mt-4 rounded-xl bg-[#eff5dd] p-3">
+                                <h4 className="font-semibold text-gray-900">
+                                  Available dishes
+                                </h4>
+                                <p className="mt-1 text-xs text-gray-600">
+                                  {allowedDishes.length} dishes available
+                                </p>
+                              </div>
+
+                              {allowedDishes.length === 0 ? (
+                                <p className="mt-4 rounded-xl bg-white p-4 text-sm text-gray-500">
+                                  No dishes match your current dietary preferences and allergen restrictions.
+                                </p>
+                              ) : (
+                                <div className="mt-4 grid grid-cols-1 gap-3">
+                                  {allowedDishes.map((dish) => (
+                                    <div
+                                      key={dish.id}
+                                      className="rounded-xl border border-gray-200 bg-white p-4"
+                                    >
+                                      <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                          <h4 className="font-semibold text-gray-900">
+                                            {dish.name}
+                                          </h4>
+                                          <div className="mt-2 flex flex-wrap gap-2">
+                                            <span
+                                              className={`rounded-full px-2 py-1 text-xs ${
+                                                dish.veg_type === "veg"
+                                                  ? "bg-green-50 text-green-700"
+                                                  : "bg-red-50 text-red-700"
+                                              }`}
+                                            >
+                                              {dish.veg_type === "veg"
+                                                ? "Vegetarian"
+                                                : dish.veg_type === "egg"
+                                                  ? "Contains egg"
+                                                  : "Non-vegetarian"}
+                                            </span>
+
+                                            {dish.jain_friendly && (
+                                              <span className="rounded-full bg-green-50 px-2 py-1 text-xs text-green-700">
+                                                Jain-friendly
+                                              </span>
+                                            )}
+                                          </div>
+                                        </div>
+
+                                        <span className="shrink-0 font-bold text-gray-900">
+                                          ₹{dish.price}
+                                        </span>
+                                      </div>
+
+                                      <p className="mt-3 text-xs text-gray-500">
+                                        Spice: {dish.spice_level}/5 · Prep: {dish.prep_minutes} min · ★ {dish.rating}
+                                      </p>
+
+                                      <p className="mt-2 text-xs text-gray-500">
+                                        Allergens:{" "}
+                                        {dish.allergens.length
+                                          ? dish.allergens.join(", ")
+                                          : "None listed"}
+                                      </p>
+
+                                      <button
+                                        onClick={() => handleAddToCart(dish)}
+                                        disabled={addingDish === dish.id}
+                                        className="mt-4 w-full rounded-xl bg-[#34452a] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#26351f] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                                      >
+                                        {addingDish === dish.id
+                                          ? "Adding..."
+                                          : "Add to cart +"}
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </section>
+                      )}
                     </div>
                   ))}
                 </div>
               </section>
-
-              {/* Selected Restaurant Menu - Outside Restaurant Grid */}
-              {selectedRestaurant && (
-                <section className="rounded-3xl border border-[#dce6c8] bg-[#fbfcf8] p-5 shadow-sm">
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wider text-[#70864b]">
-                        Restaurant menu
-                      </p>
-
-                      <h3 className="mt-1 text-xl font-bold text-gray-900">
-                        {selectedRestaurant.name}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-gray-500">
-                        {selectedRestaurant.cuisine} · {selectedRestaurant.city}
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        setSelectedRestaurantId(null);
-                        setMenu(null);
-                        setMenuError("");
-                      }}
-                      className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                    >
-                      Close menu ×
-                    </button>
-                  </div>
-
-                  {menuLoading && (
-                    <p className="py-8 text-center text-sm text-gray-500">
-                      Loading menu...
-                    </p>
-                  )}
-
-                  {menuError && (
-                    <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">
-                      {menuError}
-                    </p>
-                  )}
-
-                  {menu && menu.restaurant_id === selectedRestaurant.id && (
-                    <>
-                      <div className="mt-4 flex items-center justify-between rounded-2xl bg-[#eff5dd] p-4">
-                        <div>
-                          <h4 className="font-semibold text-gray-900">
-                            Available dishes
-                          </h4>
-
-                          <p className="mt-1 text-xs text-gray-600">
-                            Choose dishes that match your preferences.
-                          </p>
-                        </div>
-
-                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#526b21]">
-                          {allowedDishes.length} dishes
-                        </span>
-                      </div>
-
-                      {allowedDishes.length === 0 ? (
-                        <p className="mt-4 rounded-xl bg-white p-5 text-sm text-gray-500">
-                          No dishes match your current dietary preferences and allergen restrictions.
-                        </p>
-                      ) : (
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                          {allowedDishes.map((dish) => (
-                            <div
-                              key={dish.id}
-                              className="flex flex-col rounded-2xl border border-gray-200 bg-white p-4"
-                            >
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <h4 className="font-semibold text-gray-900">
-                                    {dish.name}
-                                  </h4>
-
-                                  <div className="mt-2 flex flex-wrap gap-2">
-                                    <span
-                                      className={`rounded-full px-2 py-1 text-xs ${
-                                        dish.veg_type === "veg"
-                                          ? "bg-green-50 text-green-700"
-                                          : "bg-red-50 text-red-700"
-                                      }`}
-                                    >
-                                      {dish.veg_type === "veg"
-                                        ? "Vegetarian"
-                                        : dish.veg_type === "egg"
-                                        ? "Contains egg"
-                                        : "Non-vegetarian"}
-                                    </span>
-
-                                    {dish.jain_friendly && (
-                                      <span className="rounded-full bg-green-50 px-2 py-1 text-xs text-green-700">
-                                        Jain-friendly
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <span className="shrink-0 font-bold text-gray-900">
-                                  ₹{dish.price}
-                                </span>
-                              </div>
-
-                              <p className="mt-3 text-xs text-gray-500">
-                                Spice: {dish.spice_level}/5 · Prep: {dish.prep_minutes} min · ★ {dish.rating}
-                              </p>
-
-                              <p className="mt-2 text-xs text-gray-500">
-                                Allergens:{" "}
-                                {dish.allergens.length
-                                  ? dish.allergens.join(", ")
-                                  : "None listed"}
-                              </p>
-
-                              <button
-                                onClick={() => handleAddToCart(dish)}
-                                disabled={addingDish === dish.id}
-                                className="mt-4 w-full rounded-xl bg-[#34452a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#26351f] disabled:opacity-50"
-                              >
-                                {addingDish === dish.id
-                                  ? "Adding..."
-                                  : "Add to cart +"}
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </section>
-              )}
             </div>
           )}
-
           </div>
-
           {/* Chat Input */}
           <div className="border-t border-gray-100 p-4">
             <div className="flex gap-3 rounded-2xl border border-gray-200 p-2">
@@ -938,7 +904,9 @@ async function sendMessage() {
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              Create your profile before ordering.
+              {token
+                ? "Your food preferences are saved and active."
+                : "Create your profile before ordering."}
             </p>
 
             <div className="mt-5 space-y-4">
@@ -1070,47 +1038,55 @@ async function sendMessage() {
                 {cart.items.map((item) => (
                   <div
                     key={item.dish_id}
-                    className="flex justify-between gap-3 text-sm"
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-[#e7e9e1] bg-[#fcfdf9] p-4 text-sm"
                   >
-                    <div>
-                      <p className="font-medium">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#26351f]">
                         {item.dish_name}
                       </p>
 
-                      <p className="text-xs text-gray-500">
-                        Quantity: {item.quantity}
-                      </p>
+                      <span className="mt-2 inline-flex rounded-full bg-[#eff5dd] px-3 py-1 text-xs font-medium text-[#526b21]">
+                        Qty: {item.quantity}
+                      </span>
                     </div>
 
-                    <span className="font-medium">
+                    <span className="shrink-0 font-bold text-[#34452a]">
                       ₹{item.subtotal}
                     </span>
                   </div>
                 ))}
 
-                <div className="border-t border-gray-100 pt-4">
-
-                  <div className="flex justify-between text-sm">
+                <div className="rounded-2xl border border-[#e7e9e1] bg-[#f7f8f3] p-4">
+                  <div className="flex items-center justify-between text-sm text-gray-600">
                     <span>Budget</span>
-                    <span>₹{cart.budget}</span>
+                    <span className="font-medium text-gray-800">
+                      ₹{cart.budget}
+                    </span>
                   </div>
 
-                  <div className="mt-3 flex justify-between text-lg font-bold">
-                    <span>Total</span>
-                    <span>₹{cart.total}</span>
+                  <div className="mt-4 flex items-center justify-between border-t border-[#e1e5d8] pt-4">
+                    <span className="text-base font-semibold text-[#26351f]">
+                      Total amount
+                    </span>
+
+                    <span className="text-xl font-bold text-[#34452a]">
+                      ₹{cart.total}
+                    </span>
                   </div>
 
-                  <p
-                    className={`mt-2 text-xs ${
-                      cart.within_budget
-                        ? "text-green-700"
-                        : "text-red-600"
-                    }`}
-                  >
-                    {cart.within_budget
-                      ? "Within your budget"
-                      : "Over your budget"}
-                  </p>
+                  <div className="mt-3">
+                    <span
+                      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                        cart.within_budget
+                          ? "bg-green-100 text-green-800"
+                          : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {cart.within_budget
+                        ? "✓ Within your budget"
+                        : "⚠ Over your budget"}
+                    </span>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -1147,7 +1123,7 @@ async function sendMessage() {
                 cart.items.length === 0 ||
                 orderLoading
               }
-              className="mt-5 w-full rounded-xl bg-[#25291e] py-3 font-medium text-white disabled:opacity-40"
+              className="mt-5 w-full rounded-xl bg-[#34452a] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#26351f] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {orderLoading
                 ? "Preparing order..."
@@ -1176,19 +1152,19 @@ async function sendMessage() {
                   {orderPreview.items.map((item) => (
                     <div
                       key={item.dish_id}
-                      className="flex justify-between gap-3 text-sm"
+                      className="flex items-start justify-between gap-3 rounded-xl border border-[#e7e9e1] bg-white p-3 text-sm"
                     >
-                      <div>
-                        <p className="font-medium">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#26351f]">
                           {item.dish_name}
                         </p>
 
-                        <p className="text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500">
                           Quantity: {item.quantity}
                         </p>
                       </div>
 
-                      <span className="font-medium">
+                      <span className="shrink-0 font-bold text-[#34452a]">
                         ₹{item.subtotal}
                       </span>
                     </div>
@@ -1219,7 +1195,7 @@ async function sendMessage() {
                 <button
                   onClick={handlePlaceOrder}
                   disabled={placingOrder}
-                  className="mt-3 w-full rounded-xl bg-[#25291e] py-3 font-medium text-white disabled:opacity-50"
+                  className="mt-3 w-full rounded-xl bg-[#34452a] px-4 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#26351f] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {placingOrder
                     ? "Placing order..."
