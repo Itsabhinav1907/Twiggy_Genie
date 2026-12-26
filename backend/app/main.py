@@ -7,6 +7,9 @@ from backend.app.routes.restaurants import router as restaurant_router
 from backend.app.routes.menus import router as menu_router
 from backend.app.routes.cart import router as cart_router
 from backend.app.routes.orders import router as order_router
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from backend.app.rate_limit import limiter
 from backend.app.routes.order_tracking import (
     router as tracking_router
 )
@@ -15,6 +18,13 @@ app = FastAPI(
     title="Twiggy Genie API",
     description="Food ordering API with MCP integration",
     version="1.0.0"
+)
+
+app.state.limiter = limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
 )
 
 # Allow the Next.js frontend to communicate with FastAPI

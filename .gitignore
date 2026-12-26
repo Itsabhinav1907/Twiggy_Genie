@@ -26,3 +26,8 @@ Thumbs.db
 empty/
 frontend/frontend-history.bundle
 frontend/page_code.txt
+
+# Local backup and generated snapshots
+backend/agent_backup.py
+project-structure.txt
+requirements-current.txt

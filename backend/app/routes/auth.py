@@ -2,7 +2,8 @@
 import secrets
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
+from backend.app.rate_limit import limiter
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
@@ -14,9 +15,10 @@ from backend.app.schemas.user import (
 
 router = APIRouter(prefix="/api/eval", tags=["Evaluation"])
 
-
 @router.post("/token", response_model=EvalTokenResponse)
+@limiter.limit("5/minute")
 def create_eval_token(
+    request: Request,
     profile: EvalTokenRequest,
     db: Session = Depends(get_db)
 ):
@@ -35,3 +37,4 @@ def create_eval_token(
     db.commit()
 
     return {"token": token}
+

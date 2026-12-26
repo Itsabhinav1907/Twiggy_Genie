@@ -1,7 +1,8 @@
 
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from backend.app.rate_limit import limiter
 from pydantic import BaseModel, Field
 
 from backend.app.models import User
@@ -20,12 +21,15 @@ class AgentChatRequest(BaseModel):
     session_id: str | None = None
 
 
+
 @router.post("/chat")
+@limiter.limit("10/minute")
 async def agent_chat(
-    request: AgentChatRequest,
+    request: Request,
+    payload: AgentChatRequest,
     user: User = Depends(get_current_user)
 ):
-    message = request.message.strip()
+    message = payload.message.strip()
 
     if not message:
         raise HTTPException(
@@ -34,7 +38,7 @@ async def agent_chat(
         )
 
     # Generate a session ID for a new conversation.
-    session_id = request.session_id or str(uuid4())
+    session_id = payload.session_id or str(uuid4())
 
     # Bind the session to the authenticated user.
     internal_session_id = f"{user.id}:{session_id}"
@@ -64,3 +68,4 @@ async def agent_chat(
             status_code=500,
             detail="The AI agent encountered an internal error."
         )
+

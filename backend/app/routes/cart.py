@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from backend.app.rate_limit import limiter
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -43,16 +44,18 @@ class AddCartItemRequest(BaseModel):
 
 
 @router.post("/items")
+@limiter.limit("30/minute")
 def add_cart_item(
-    request: AddCartItemRequest,
+    request: Request,
+    payload: AddCartItemRequest,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
     item = add_item_to_cart(
         db,
         user,
-        request.dish_id,
-        request.quantity
+        payload.dish_id,
+        payload.quantity
     )
 
     return {
@@ -70,8 +73,11 @@ def view_cart(
     return get_user_cart(db, user)
 
 
+
 @router.delete("/items/{dish_id}")
+@limiter.limit("30/minute")
 def remove_cart_item(
+    request: Request,
     dish_id: str,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)

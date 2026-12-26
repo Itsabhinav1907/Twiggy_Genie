@@ -1,5 +1,6 @@
-
 "use client";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useState } from "react";
 
@@ -31,7 +32,21 @@ type Message = {
 };
 
 type Diet = "veg" | "jain" | "eggetarian" | "nonveg";
+function isRestaurant(value: unknown): value is Restaurant {
+  if (!value || typeof value !== "object") return false;
 
+  const item = value as Record<string, unknown>;
+
+  return (
+    typeof item.id === "string" &&
+    typeof item.name === "string" &&
+    typeof item.city === "string" &&
+    typeof item.cuisine === "string" &&
+    typeof item.rating === "number" &&
+    typeof item.is_open === "boolean" &&
+    typeof item.price_band === "number"
+  );
+}
 export default function Home() {
   // Chat
   const [messages, setMessages] = useState<Message[]>([
@@ -63,7 +78,7 @@ export default function Home() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [menu, setMenu] = useState<RestaurantMenu | null>(null);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
-  
+
   const [menuLoading, setMenuLoading] = useState(false);
   const [menuError, setMenuError] = useState("");
 
@@ -164,7 +179,8 @@ export default function Home() {
   }
 
   // Search restaurants
-  
+
+
 
 
 async function sendMessage() {
@@ -191,19 +207,57 @@ async function sendMessage() {
     // Preserve the agent conversation session.
     setAgentSessionId(response.session_id);
 
-    // Display the actual AI agent response and MCP activity.
+    // Find the restaurant search MCP tool call.
+    const restaurantSearchCall = [...response.tool_calls]
+      .reverse()
+      .find((call) => call.tool === "search_restaurants");
+
+    let assistantMessage = response.message;
+
+    // Extract restaurant results from the MCP response.
+    if (restaurantSearchCall) {
+      const result = restaurantSearchCall.result;
+
+      let restaurantData: unknown = [];
+
+      if (result && typeof result === "object") {
+        restaurantData = (
+          result as { restaurants?: unknown }
+        ).restaurants ?? [];
+      }
+
+      const validRestaurants = Array.isArray(restaurantData)
+        ? restaurantData.filter(isRestaurant)
+        : [];
+
+      setRestaurants(validRestaurants);
+      setSelectedRestaurantId(null);
+      setMenu(null);
+      setMenuError("");
+
+      // Replace the lengthy restaurant list with a short response.
+      if (validRestaurants.length > 0) {
+        assistantMessage =
+          `I found ${validRestaurants.length} restaurants matching your preferences. 🍽️\n\n` +
+          "Explore the restaurant cards below and select View Menu to see available dishes.";
+      } else {
+        assistantMessage = response.message;
+      }
+    }
+
+    // Display the assistant response and MCP activity.
     setMessages((previous) => [
       ...previous,
       {
         role: "assistant",
-        content: response.message,
+        content: assistantMessage,
         toolCalls: response.tool_calls.map(
           (call) => call.tool
         ),
       },
     ]);
 
-    // Refresh cart in case the agent modified it.
+    // Refresh cart if the agent modified it.
     if (
       response.tool_calls.some(
         (call) =>
@@ -231,10 +285,8 @@ async function sendMessage() {
 }
 
 
-
-
   // Open restaurant menu
-  
+
   async function openMenu(restaurant: Restaurant) {
     // Toggle the currently selected restaurant's menu.
     if (selectedRestaurantId === restaurant.id) {
@@ -252,14 +304,6 @@ async function sendMessage() {
     try {
       const result = await getRestaurantMenu(token, restaurant.id);
       setMenu(result);
-
-      setMessages((previous) => [
-        ...previous,
-        {
-          role: "assistant",
-          content: `Here is the menu for ${result.restaurant_name}. 🍽️\n\n${result.menu.length} dishes available.`,
-        },
-      ]);
     } catch (error) {
       setMenuError(
         error instanceof Error
@@ -488,6 +532,9 @@ async function sendMessage() {
 
   const allowedDishes =
     menu?.menu.filter(isDishAllowed) ?? [];
+  const selectedRestaurant = restaurants.find(
+    (restaurant) => restaurant.id === selectedRestaurantId
+  ) ?? null;
 
   return (
     <main className="min-h-screen bg-[#f8f8f5] text-[#24251f]">
@@ -555,7 +602,15 @@ async function sendMessage() {
                       : "bg-[#f4f5ef] text-gray-800"
                   }`}
                 >
-                  {message.content}
+                  {message.role === "assistant" ? (
+                    <div className="message-markdown">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    message.content
+                  )}
                   {message.toolCalls && message.toolCalls.length > 0 && (
                     <div className="mt-3 border-t border-gray-300 pt-2">
                       <p className="text-xs font-semibold text-gray-500">
@@ -595,134 +650,229 @@ async function sendMessage() {
               </p>
             )}
 
-            
-            {/* Restaurant Results */}
-            {restaurants.map((restaurant) => (
-              <div
-                key={restaurant.id}
-                className={`rounded-2xl border p-4 ${
-                  selectedRestaurantId === restaurant.id
-                    ? "border-[#9bb64a] bg-[#fbfcf6]"
-                    : "border-gray-200"
-                }`}
-              >
-                <h3 className="font-semibold">
-                  {restaurant.name}
-                </h3>
 
-                <p className="mt-1 text-xs text-gray-500">
-                  {restaurant.cuisine} · {restaurant.city}
-                </p>
 
-                <p className="mt-2 text-xs text-green-700">
-                  ★ {restaurant.rating} ·{" "}
-                  {restaurant.is_open ? "Open now" : "Closed"}
-                </p>
+          {/* Restaurant Results */}
+          {restaurants.length > 0 && (
+            <div className="space-y-6">
 
-                <button
-                  onClick={() => openMenu(restaurant)}
-                  disabled={menuLoading}
-                  className="mt-3 rounded-xl bg-[#25291e] px-4 py-2 text-xs text-white disabled:opacity-50"
-                >
-                  {selectedRestaurantId === restaurant.id
-                    ? "Hide menu ↑"
-                    : "View menu ↓"}
-                </button>
+              {/* Restaurant Grid */}
+              <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold">
+                    Restaurants for you
+                  </h3>
 
-                {/* Selected Restaurant Menu */}
-                {selectedRestaurantId === restaurant.id && (
-                  <div className="mt-5 space-y-3 border-t border-gray-200 pt-4">
-                    {menuLoading && (
-                      <p className="text-sm text-gray-500">
-                        Loading menu...
-                      </p>
-                    )}
+                  <span className="text-xs text-gray-500">
+                    {restaurants.length} found
+                  </span>
+                </div>
 
-                    {menuError && (
-                      <p className="text-sm text-red-600">
-                        {menuError}
-                      </p>
-                    )}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {restaurants.map((restaurant) => (
+                    <div
+                      key={restaurant.id}
+                      className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
+                        selectedRestaurantId === restaurant.id
+                          ? "border-[#9bb64a] ring-2 ring-[#e9f0d9]"
+                          : "border-gray-200"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h4 className="font-bold text-gray-900">
+                            {restaurant.name}
+                          </h4>
 
-                    {menu && menu.restaurant_id === restaurant.id && (
-                      <>
-                        <div className="rounded-2xl bg-[#eff5dd] p-4">
-                          <h3 className="font-semibold">
-                            🍽️ Menu — {menu.restaurant_name}
-                          </h3>
-                          <p className="mt-1 text-xs text-gray-600">
-                            {allowedDishes.length} matching dishes
+                          <p className="mt-1 text-xs text-gray-500">
+                            {restaurant.cuisine} · {restaurant.city}
                           </p>
                         </div>
 
-                        {allowedDishes.map((dish) => (
-                          <div
-                            key={dish.id}
-                            className="rounded-2xl border border-gray-200 bg-white p-4"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <h4 className="font-semibold">
-                                  {dish.name}
-                                </h4>
+                        <span
+                          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+                            restaurant.is_open
+                              ? "bg-green-50 text-green-700"
+                              : "bg-red-50 text-red-600"
+                          }`}
+                        >
+                          {restaurant.is_open ? "Open" : "Closed"}
+                        </span>
+                      </div>
 
-                                <div className="mt-2 flex flex-wrap gap-2">
-                                  <span
-                                    className={`rounded-full px-2 py-1 text-xs ${
-                                      dish.veg_type === "veg"
-                                        ? "bg-green-50 text-green-700"
-                                        : "bg-red-50 text-red-700"
-                                    }`}
-                                  >
-                                    {dish.veg_type === "veg"
-                                      ? "Vegetarian"
-                                      : dish.veg_type === "egg"
-                                      ? "Contains egg"
-                                      : "Non-vegetarian"}
-                                  </span>
+                      {restaurant.description && (
+                        <p className="mt-3 line-clamp-2 text-sm leading-6 text-gray-600">
+                          {restaurant.description}
+                        </p>
+                      )}
 
-                                  {dish.jain_friendly && (
-                                    <span className="rounded-full bg-green-50 px-2 py-1 text-xs text-green-700">
-                                      Jain-friendly
+                      <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3">
+                        <div>
+                          <p className="text-sm font-semibold text-gray-800">
+                            ★ {restaurant.rating.toFixed(1)}
+                          </p>
+
+                          <p className="mt-1 text-xs text-gray-500">
+                            {"₹".repeat(
+                              Math.max(
+                                1,
+                                Math.min(4, restaurant.price_band)
+                              )
+                            )}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => openMenu(restaurant)}
+                          disabled={menuLoading}
+                          className="rounded-xl bg-[#34452a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#26351f] disabled:opacity-50"
+                        >
+                          {selectedRestaurantId === restaurant.id
+                            ? "Hide Menu ↑"
+                            : "View Menu →"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Selected Restaurant Menu - Outside Restaurant Grid */}
+              {selectedRestaurant && (
+                <section className="rounded-3xl border border-[#dce6c8] bg-[#fbfcf8] p-5 shadow-sm">
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#70864b]">
+                        Restaurant menu
+                      </p>
+
+                      <h3 className="mt-1 text-xl font-bold text-gray-900">
+                        {selectedRestaurant.name}
+                      </h3>
+
+                      <p className="mt-1 text-sm text-gray-500">
+                        {selectedRestaurant.cuisine} · {selectedRestaurant.city}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setSelectedRestaurantId(null);
+                        setMenu(null);
+                        setMenuError("");
+                      }}
+                      className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                    >
+                      Close menu ×
+                    </button>
+                  </div>
+
+                  {menuLoading && (
+                    <p className="py-8 text-center text-sm text-gray-500">
+                      Loading menu...
+                    </p>
+                  )}
+
+                  {menuError && (
+                    <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">
+                      {menuError}
+                    </p>
+                  )}
+
+                  {menu && menu.restaurant_id === selectedRestaurant.id && (
+                    <>
+                      <div className="mt-4 flex items-center justify-between rounded-2xl bg-[#eff5dd] p-4">
+                        <div>
+                          <h4 className="font-semibold text-gray-900">
+                            Available dishes
+                          </h4>
+
+                          <p className="mt-1 text-xs text-gray-600">
+                            Choose dishes that match your preferences.
+                          </p>
+                        </div>
+
+                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#526b21]">
+                          {allowedDishes.length} dishes
+                        </span>
+                      </div>
+
+                      {allowedDishes.length === 0 ? (
+                        <p className="mt-4 rounded-xl bg-white p-5 text-sm text-gray-500">
+                          No dishes match your current dietary preferences and allergen restrictions.
+                        </p>
+                      ) : (
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          {allowedDishes.map((dish) => (
+                            <div
+                              key={dish.id}
+                              className="flex flex-col rounded-2xl border border-gray-200 bg-white p-4"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <h4 className="font-semibold text-gray-900">
+                                    {dish.name}
+                                  </h4>
+
+                                  <div className="mt-2 flex flex-wrap gap-2">
+                                    <span
+                                      className={`rounded-full px-2 py-1 text-xs ${
+                                        dish.veg_type === "veg"
+                                          ? "bg-green-50 text-green-700"
+                                          : "bg-red-50 text-red-700"
+                                      }`}
+                                    >
+                                      {dish.veg_type === "veg"
+                                        ? "Vegetarian"
+                                        : dish.veg_type === "egg"
+                                        ? "Contains egg"
+                                        : "Non-vegetarian"}
                                     </span>
-                                  )}
+
+                                    {dish.jain_friendly && (
+                                      <span className="rounded-full bg-green-50 px-2 py-1 text-xs text-green-700">
+                                        Jain-friendly
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
+
+                                <span className="shrink-0 font-bold text-gray-900">
+                                  ₹{dish.price}
+                                </span>
                               </div>
 
-                              <span className="font-bold">
-                                ₹{dish.price}
-                              </span>
+                              <p className="mt-3 text-xs text-gray-500">
+                                Spice: {dish.spice_level}/5 · Prep: {dish.prep_minutes} min · ★ {dish.rating}
+                              </p>
+
+                              <p className="mt-2 text-xs text-gray-500">
+                                Allergens:{" "}
+                                {dish.allergens.length
+                                  ? dish.allergens.join(", ")
+                                  : "None listed"}
+                              </p>
+
+                              <button
+                                onClick={() => handleAddToCart(dish)}
+                                disabled={addingDish === dish.id}
+                                className="mt-4 w-full rounded-xl bg-[#34452a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#26351f] disabled:opacity-50"
+                              >
+                                {addingDish === dish.id
+                                  ? "Adding..."
+                                  : "Add to cart +"}
+                              </button>
                             </div>
-
-                            <p className="mt-3 text-xs text-gray-500">
-                              Spice: {dish.spice_level}/5 ·{" "}
-                              Prep: {dish.prep_minutes} min · ★ {dish.rating}
-                            </p>
-
-                            <p className="mt-2 text-xs text-gray-500">
-                              Allergens:{" "}
-                              {dish.allergens.length
-                                ? dish.allergens.join(", ")
-                                : "None listed"}
-                            </p>
-
-                            <button
-                              onClick={() => handleAddToCart(dish)}
-                              disabled={addingDish === dish.id}
-                              className="mt-3 rounded-xl bg-[#25291e] px-4 py-2 text-xs text-white disabled:opacity-50"
-                            >
-                              {addingDish === dish.id
-                                ? "Adding..."
-                                : "Add to cart +"}
-                            </button>
-                          </div>
-                        ))}
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+              )}
+            </div>
+          )}
 
           </div>
 
@@ -1180,3 +1330,4 @@ async function sendMessage() {
     </main>
   );
 }
+

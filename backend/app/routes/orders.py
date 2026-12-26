@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends
+
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-
+from backend.app.routes import orders as orders_route
 from backend.app.database import get_db
 from backend.app.models import User
+from backend.app.rate_limit import limiter
 from backend.app.routes.cart import get_current_user
 from backend.app.services.orders import (
     preview_user_order,
@@ -18,7 +20,9 @@ class PlaceOrderRequest(BaseModel):
 
 
 @router.post("/preview")
+@limiter.limit("10/minute")
 def preview_order(
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
@@ -26,13 +30,15 @@ def preview_order(
 
 
 @router.post("/place")
+@limiter.limit("5/minute")
 def place_order(
-    request: PlaceOrderRequest,
+    request: Request,
+    payload: PlaceOrderRequest,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
     return place_user_order(
         db,
         user,
-        request.confirmation_id
+        payload.confirmation_id
     )
