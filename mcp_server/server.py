@@ -194,8 +194,10 @@ def cancel_order(order_id: str) -> dict:
 
 
 if __name__ == "__main__":
+    import os
+
     mcp.run(
         transport="streamable-http",
-        host="127.0.0.1",
-        port=8001
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "8001"))
     )

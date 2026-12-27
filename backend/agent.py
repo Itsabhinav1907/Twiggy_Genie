@@ -35,8 +35,10 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 TWIGGY_TEST_TOKEN = os.getenv("TWIGGY_TEST_TOKEN")
 
 MODEL_NAME = "gemini-3.5-flash-lite"
-MCP_URL = "http://127.0.0.1:8001/mcp"
-
+MCP_URL = os.getenv(
+    "MCP_URL",
+    "http://127.0.0.1:8001/mcp"
+)
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY is missing from backend/.env")
 

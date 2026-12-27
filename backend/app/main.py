@@ -1,4 +1,4 @@
-
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.routes.agent import router as agent_router
@@ -13,7 +13,14 @@ from backend.app.rate_limit import limiter
 from backend.app.routes.order_tracking import (
     router as tracking_router
 )
-
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(",")
+    if origin.strip()
+]
 app = FastAPI(
     title="Twiggy Genie API",
     description="Food ordering API with MCP integration",
@@ -30,10 +37,7 @@ app.add_exception_handler(
 # Allow the Next.js frontend to communicate with FastAPI
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000"
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

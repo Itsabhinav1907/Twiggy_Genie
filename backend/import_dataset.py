@@ -2,15 +2,17 @@
 import json
 from pathlib import Path
 
+from sqlalchemy import func
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from backend.app.database import engine, Base, SessionLocal
+from backend.app.database import Base, engine, SessionLocal
 from backend.app.models import Restaurant, Dish
 
 
-# Project root/data directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
+BATCH_SIZE = 500
 
 
 def load_json(filename):
@@ -23,53 +25,70 @@ def load_json(filename):
         return json.load(file)
 
 
+def bulk_upsert(db: Session, model, records):
+    if not records:
+        return
+
+    for start in range(0, len(records), BATCH_SIZE):
+        batch = records[start:start + BATCH_SIZE]
+
+        statement = insert(model).values(batch)
+
+        update_values = {
+            key: getattr(statement.excluded, key)
+            for key in batch[0]
+            if key != "id"
+        }
+
+        statement = statement.on_conflict_do_update(
+            index_elements=["id"],
+            set_=update_values
+        )
+
+        db.execute(statement)
+
+        print(
+            f"{model.__tablename__}: "
+            f"{min(start + BATCH_SIZE, len(records))}/{len(records)} processed",
+            flush=True
+        )
+
+
 def import_data():
     restaurants_data = load_json("restaurants.json")
     dishes_data = load_json("dishes.json")
 
+    if len(restaurants_data) != 120 or len(dishes_data) != 3000:
+        raise ValueError("Unexpected dataset size!")
+
     db: Session = SessionLocal()
 
     try:
-        # Create database tables
         Base.metadata.create_all(bind=engine)
 
-        # Import restaurants
-        for item in restaurants_data:
-            restaurant = db.get(Restaurant, item["id"])
-
-            if restaurant is None:
-                restaurant = Restaurant(id=item["id"])
-                db.add(restaurant)
-
-            for key, value in item.items():
-                setattr(restaurant, key, value)
+        print("Importing restaurants...", flush=True)
+        bulk_upsert(db, Restaurant, restaurants_data)
 
         db.flush()
 
-        # Import dishes
-        for item in dishes_data:
-            dish = db.get(Dish, item["id"])
+        print("\nImporting dishes...", flush=True)
+        bulk_upsert(db, Dish, dishes_data)
 
-            if dish is None:
-                dish = Dish(id=item["id"])
-                db.add(dish)
+        restaurant_count = db.query(func.count(Restaurant.id)).scalar()
+        dish_count = db.query(func.count(Dish.id)).scalar()
 
-            for key, value in item.items():
-                setattr(dish, key, value)
+        if restaurant_count != 120 or dish_count != 3000:
+            raise ValueError(
+                f"Count validation failed: "
+                f"Restaurants={restaurant_count}, Dishes={dish_count}"
+            )
 
         db.commit()
-
-        # Verify imported records
-        restaurant_count = db.query(Restaurant).count()
-        dish_count = db.query(Dish).count()
 
         print("\nDATA IMPORT SUCCESSFUL")
         print("----------------------")
         print(f"Restaurants: {restaurant_count}")
         print(f"Dishes: {dish_count}")
-
-        if restaurant_count != 120 or dish_count != 3000:
-            raise ValueError("Dataset count validation failed!")
 
     except Exception:
         db.rollback()
