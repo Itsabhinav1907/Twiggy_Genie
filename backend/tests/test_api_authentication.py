@@ -605,3 +605,72 @@ async def test_cancel_order_rate_limit(api_data, monkeypatch):
 
     finally:
         limiter._storage.reset()
+
+@pytest.mark.anyio
+async def test_restaurant_search_respects_requested_limit(api_data):
+    db = api_data["db"]
+
+    restaurants = [
+        Restaurant(
+            id="RTEST2",
+            name="Test Restaurant 2",
+            city="Bengaluru",
+            cuisine="Indian",
+            description="Test restaurant",
+            lat=12.97,
+            lng=77.59,
+            rating=4.9,
+            is_open=True,
+            price_band=2,
+        ),
+        Restaurant(
+            id="RTEST3",
+            name="Test Restaurant 3",
+            city="Bengaluru",
+            cuisine="Indian",
+            description="Test restaurant",
+            lat=12.97,
+            lng=77.59,
+            rating=4.8,
+            is_open=True,
+            price_band=2,
+        ),
+        Restaurant(
+            id="RTEST4",
+            name="Test Restaurant 4",
+            city="Bengaluru",
+            cuisine="Indian",
+            description="Test restaurant",
+            lat=12.97,
+            lng=77.59,
+            rating=4.7,
+            is_open=True,
+            price_band=2,
+        ),
+    ]
+
+    db.add_all(restaurants)
+    db.commit()
+
+    response = await make_request(
+        "GET",
+        "/api/restaurants/?city=Bengaluru&limit=2",
+    )
+
+    assert response.status_code == 200
+
+    results = response.json()
+
+    assert len(results) == 2
+    assert results[0]["id"] == "RTEST2"
+    assert results[1]["id"] == "RTEST3"
+
+@pytest.mark.anyio
+async def test_restaurant_search_rejects_invalid_limit(api_data):
+    for invalid_limit in [0, 51]:
+        response = await make_request(
+            "GET",
+            f"/api/restaurants/?limit={invalid_limit}",
+        )
+
+        assert response.status_code == 422

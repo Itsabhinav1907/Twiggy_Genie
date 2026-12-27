@@ -16,6 +16,7 @@ def search_restaurants(
     min_rating: float = Query(default=0, ge=0, le=5),
     max_price_band: int | None = Query(default=None, ge=1, le=4),
     open_only: bool = True,
+    limit: int = Query(default=10, ge=1, le=50),
     db: Session = Depends(get_db)
 ):
     query = db.query(Restaurant)
@@ -34,4 +35,4 @@ def search_restaurants(
     if open_only:
         query = query.filter(Restaurant.is_open.is_(True))
 
-    return query.order_by(Restaurant.rating.desc()).all()
+    return query.order_by(Restaurant.rating.desc()).limit(limit).all()

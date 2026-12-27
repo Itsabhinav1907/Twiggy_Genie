@@ -51,16 +51,22 @@ def search_restaurants(
     cuisine: str = "",
     min_rating: float = 0,
     max_price_band: int = 4,
-    open_only: bool = True
+    open_only: bool = True,
+    limit: int = 10
 ) -> dict:
     """Search restaurants using city, cuisine, rating, price and availability filters."""
-
+    if not 1 <= limit <= 50:
+        return {
+            "error": True,
+            "detail": "Restaurant limit must be between 1 and 50."
+        }
     token = get_authenticated_token()
 
     params = {
         "open_only": open_only,
         "min_rating": min_rating,
-        "max_price_band": max_price_band
+        "max_price_band": max_price_band,
+        "limit": limit
     }
 
     if city:

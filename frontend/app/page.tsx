@@ -3,19 +3,17 @@ import { inspectRestaurantDescription } from "../lib/content-safety";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   createEvaluationToken,
   sendChatMessage,
-  searchRestaurants,
   getRestaurantMenu,
   addToCart,
   getCart,
   previewOrder,
   placeOrder,
   trackOrder,
-  simulateOrderStatus,
   cancelOrder,
   type OrderTracking,
   type Restaurant,
@@ -57,7 +55,7 @@ export default function Home() {
     {
       role: "assistant",
       content:
-        "Hello! Welcome to Twiggy Genie! 🍽️\n\nCreate your food profile and discover delicious restaurants!",
+        "Hello! Welcome to Twiggy Genie!\n\nCreate your food profile and discover delicious restaurants!",
     },
   ]);
 
@@ -100,6 +98,28 @@ export default function Home() {
   const [placingOrder, setPlacingOrder] = useState(false);
   const [placedOrder, setPlacedOrder] =
     useState<PlacedOrder | null>(null);
+  // Automatically refresh order tracking every 10 seconds
+  useEffect(() => {
+    if (!token || !placedOrder || tracking?.status === "DELIVERED") {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      try {
+        const result = await trackOrder(token, placedOrder.order_id);
+        setTracking(result);
+        setTrackingError("");
+      } catch (error) {
+        setTrackingError(
+          error instanceof Error
+            ? error.message
+            : "Unable to update order status."
+        );
+      }
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [token, placedOrder, tracking?.status]);
 
   const allergenOptions = [
     "peanuts",
@@ -165,9 +185,9 @@ export default function Home() {
         {
           role: "assistant",
           content:
-            `Your food profile is ready! 🌱\n\n` +
+            `Your food profile is ready! \n\n` +
             `Diet: ${diet}\nCity: ${city}\n` +
-            `Budget: ₹${budget}\n\n` +
+            `Budget: Rs.${budget}\n\n` +
             "What restaurant would you like to explore?",
         },
       ]);
@@ -242,7 +262,7 @@ async function sendMessage() {
       // Replace the lengthy restaurant list with a short response.
       if (validRestaurants.length > 0) {
         assistantMessage =
-          `I found ${validRestaurants.length} restaurants matching your preferences. 🍽️\n\n` +
+          `I found ${validRestaurants.length} restaurants matching your preferences.\n\n` +
           "Explore the restaurant cards below and select View Menu to see available dishes.";
       } else {
         assistantMessage = response.message;
@@ -377,7 +397,7 @@ async function sendMessage() {
         ...previous,
         {
           role: "assistant",
-          content: `${dish.name} was added to your cart successfully! 🛒`,
+          content: `${dish.name} was added to your cart successfully!`,
         },
       ]);
     } catch (error) {
@@ -462,10 +482,10 @@ async function sendMessage() {
         {
           role: "assistant",
           content:
-            `Your order has been placed successfully! 🎉\n\n` +
+            `Your order has been placed successfully!\n\n` +
             `Order ID: ${result.order_id}\n` +
             `Status: ${result.status}\n` +
-            `Total: ₹${result.total}`,
+            `Total: Rs.${result.total}`,
         },
       ]);
     } catch (error) {
@@ -479,7 +499,7 @@ async function sendMessage() {
     }
   }
 
-  
+
   // Fetch the latest status for the placed order
   async function handleTrackOrder() {
     if (!token || !placedOrder || trackingLoading) return;
@@ -535,18 +555,14 @@ async function sendMessage() {
 
   const allowedDishes =
     menu?.menu.filter(isDishAllowed) ?? [];
-  const selectedRestaurant = restaurants.find(
-    (restaurant) => restaurant.id === selectedRestaurantId
-  ) ?? null;
-
   return (
-    <main className="min-h-screen bg-[#f8f8f5] text-[#24251f]">
+    <main className="min-h-screen bg-[#f5f6ef] text-[#24251f]">
 
       {/* Header */}
-      <header className="flex min-h-20 items-center justify-between border-b border-gray-100 bg-white px-6 py-4 md:px-12">
+      <header className="sticky top-0 z-30 flex min-h-20 items-center justify-between border-b border-[#e8eadf] bg-white/90 px-6 py-4 shadow-sm backdrop-blur-xl md:px-12">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#d9f36a] text-2xl">
-            🍃
+            {"\uD83C\uDF3F"}
           </div>
 
           <div>
@@ -567,17 +583,66 @@ async function sendMessage() {
           }`}
         >
           {token
-            ? "● Profile active"
-            : "● Profile not created"}
+            ? "\u2713 Profile active"
+            : "\uD83D\uDC64 Profile not created"}
         </span>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 md:px-8 lg:grid-cols-[1fr_340px]">
+      {/* Premium Welcome Section */}
+      <section className="relative mx-auto mt-8 w-full max-w-[1440px] overflow-hidden px-4 md:px-8">
+        <div className="relative overflow-hidden rounded-[32px] bg-[#263b2b] px-6 py-10 text-white shadow-[0_20px_55px_rgba(38,59,43,0.16)] md:px-12 md:py-14">
+          <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-8 -top-16 h-64 w-64 rounded-full border border-white/10" />
+
+          <div className="relative max-w-3xl">
+            <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-semibold tracking-[0.2em] text-[#dce8b8]">
+              YOUR PERSONAL FOOD COMPANION
+            </span>
+
+            <h2 className="mt-7 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-6xl">
+              Good food.
+              <span className="block text-[#dce8b8]">
+                Better choices.
+              </span>
+            </h2>
+
+            <p className="mt-5 max-w-xl text-sm leading-7 text-white/75 md:text-base">
+              Discover restaurants, explore delicious menus and find food
+              that fits your taste, budget and dietary preferences.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById("twiggy-chat-input")?.focus();
+                }}
+                className="rounded-full bg-[#dce8b8] px-6 py-3 text-sm font-semibold text-[#263b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
+              >
+                Explore restaurants {"\u2192"}
+              </button>
+
+              <span className="rounded-full border border-white/20 px-5 py-3 text-sm text-white/80">
+                 Personalised food discovery
+              </span>
+            </div>
+          </div>
+
+          <div className="relative mt-10 flex flex-wrap gap-3 border-t border-white/15 pt-6 text-xs text-white/70 md:mt-12">
+            <span>{"\u2728"} Smart recommendations</span>
+            <span>|</span>
+            <span>Dietary-aware discovery</span>
+            <span>|</span>
+            <span>Easy ordering</span>
+          </div>
+        </div>
+      </section>
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-7 md:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
 
         {/* Chat Section */}
-        <section className="flex min-h-[75vh] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
+        <section className="flex min-h-[55vh] md:min-h-[75vh] flex-col overflow-hidden rounded-[28px] border border-[#e8eadf] bg-white shadow-[0_8px_35px_rgba(45,55,35,0.06)]">
 
-          <div className="border-b border-gray-100 px-6 py-5">
+          <div className="border-b border-[#edf0e7] bg-gradient-to-r from-white to-[#f8faF3] px-6 py-6">
             <h2 className="text-lg font-semibold">
               Your food assistant
             </h2>
@@ -586,7 +651,7 @@ async function sendMessage() {
             </p>
           </div>
 
-          <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto bg-[#fcfcf9] p-5 md:p-7">
 
             {/* Messages */}
             {messages.map((message, index) => (
@@ -658,12 +723,30 @@ async function sendMessage() {
                   {restaurants.map((restaurant) => (
                     <div
                       key={restaurant.id}
-                      className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
+                      className={`group flex flex-col rounded-3xl border bg-white p-5 shadow-[0_4px_18px_rgba(45,55,35,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(45,55,35,0.10)] ${
                         selectedRestaurantId === restaurant.id
                           ? "sm:col-span-2 border-[#9bb64a] ring-2 ring-[#e9f0d9]"
                           : "border-gray-200"
                       }`}
                     >
+                      <div className="relative mb-5 flex min-h-[125px] items-end overflow-hidden rounded-2xl bg-gradient-to-br from-[#263b2b] via-[#405b3b] to-[#82936a] p-5">
+                        <div className="pointer-events-none absolute -right-5 -top-12 h-40 w-40 rounded-full border border-white/20" />
+                        <div className="pointer-events-none absolute -right-2 -top-8 h-28 w-28 rounded-full border border-white/15" />
+
+                        <div className="relative">
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e0e9b9]">
+                            EXPLORE THE FLAVOUR
+                          </span>
+
+                          <p className="mt-2 text-xl font-semibold text-white">
+                            {restaurant.cuisine}
+                          </p>
+
+                          <p className="mt-1 text-xs text-white/75">
+                            Discover in {restaurant.city}
+                          </p>
+                        </div>
+                      </div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <h4 className="font-bold text-gray-900">
@@ -671,7 +754,7 @@ async function sendMessage() {
                           </h4>
 
                           <p className="mt-1 text-xs text-gray-500">
-                            {restaurant.cuisine} · {restaurant.city}
+                            {restaurant.cuisine} | {restaurant.city}
                           </p>
                         </div>
 
@@ -711,11 +794,11 @@ async function sendMessage() {
                       <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3">
                         <div>
                           <p className="text-sm font-semibold text-gray-800">
-                            ★ {restaurant.rating.toFixed(1)}
+                            {"\u2605"} {restaurant.rating.toFixed(1)}
                           </p>
 
                           <p className="mt-1 text-xs text-gray-500">
-                            {"₹".repeat(
+                            {"\u20B9".repeat(
                               Math.max(
                                 1,
                                 Math.min(4, restaurant.price_band)
@@ -730,8 +813,8 @@ async function sendMessage() {
                           className="rounded-xl bg-[#34452a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#26351f] disabled:opacity-50"
                         >
                           {selectedRestaurantId === restaurant.id
-                            ? "Hide Menu ↑"
-                            : "View Menu →"}
+                            ? "Hide Menu \u2191"
+                            : "View Menu \u2192"}
                                                 </button>
                       </div>
 
@@ -755,7 +838,6 @@ async function sendMessage() {
                               }}
                               className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700"
                             >
-                              Close ×
                             </button>
                           </div>
 
@@ -822,12 +904,12 @@ async function sendMessage() {
                                         </div>
 
                                         <span className="shrink-0 font-bold text-gray-900">
-                                          ₹{dish.price}
+                                          Rs.{dish.price}
                                         </span>
                                       </div>
 
                                       <p className="mt-3 text-xs text-gray-500">
-                                        Spice: {dish.spice_level}/5 · Prep: {dish.prep_minutes} min · ★ {dish.rating}
+                                        Spice: {dish.spice_level}/5 | Prep: {dish.prep_minutes} min | {"\u2605"} {dish.rating}
                                       </p>
 
                                       <p className="mt-2 text-xs text-gray-500">
@@ -885,7 +967,7 @@ async function sendMessage() {
                 disabled={!token || !input.trim() || loading}
                 className="rounded-xl bg-[#25291e] px-5 py-3 text-sm text-white disabled:opacity-40"
               >
-                Send ↑
+                Send {"\u2191"}
               </button>
 
             </div>
@@ -896,10 +978,10 @@ async function sendMessage() {
         <aside className="h-fit space-y-6">
 
           {/* Profile Panel */}
-          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-[28px] border border-[#e8eadf] bg-white p-6 shadow-[0_6px_24px_rgba(45,55,35,0.05)] transition-shadow duration-300 hover:shadow-[0_10px_30px_rgba(45,55,35,0.08)]">
 
             <h2 className="text-lg font-semibold">
-              🌱 Food preferences
+               Food preferences
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
@@ -946,7 +1028,7 @@ async function sendMessage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium">
-                  Budget (₹)
+                  Budget (Rs.)
                 </label>
 
                 <input
@@ -993,7 +1075,7 @@ async function sendMessage() {
                 {profileLoading
                   ? "Creating profile..."
                   : token
-                  ? "Profile created ✓"
+                  ? "Profile created \u2713"
                   : "Create my profile"}
               </button>
 
@@ -1012,11 +1094,11 @@ async function sendMessage() {
           </div>
 
           {/* Cart Panel */}
-          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-[28px] border border-[#e8eadf] bg-white p-6 shadow-[0_6px_24px_rgba(45,55,35,0.05)] transition-shadow duration-300 hover:shadow-[0_10px_30px_rgba(45,55,35,0.08)]">
 
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">
-                🛒 Your cart
+                Your cart
               </h2>
 
               <span className="rounded-full bg-[#eff5dd] px-3 py-1 text-xs text-[#526b21]">
@@ -1037,7 +1119,7 @@ async function sendMessage() {
                 {cart.items.map((item) => (
                   <div
                     key={item.dish_id}
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-[#e7e9e1] bg-[#fcfdf9] p-4 text-sm"
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-[#e8eadf] bg-gradient-to-br from-white to-[#f8faf3] p-4 text-sm shadow-sm transition-all duration-200 hover:border-[#cbd8ae] hover:shadow-md"
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-[#26351f]">
@@ -1050,7 +1132,7 @@ async function sendMessage() {
                     </div>
 
                     <span className="shrink-0 font-bold text-[#34452a]">
-                      ₹{item.subtotal}
+                      Rs.{item.subtotal}
                     </span>
                   </div>
                 ))}
@@ -1059,7 +1141,7 @@ async function sendMessage() {
                   <div className="flex items-center justify-between text-sm text-gray-600">
                     <span>Budget</span>
                     <span className="font-medium text-gray-800">
-                      ₹{cart.budget}
+                      Rs.{cart.budget}
                     </span>
                   </div>
 
@@ -1069,7 +1151,7 @@ async function sendMessage() {
                     </span>
 
                     <span className="text-xl font-bold text-[#34452a]">
-                      ₹{cart.total}
+                      Rs.{cart.total}
                     </span>
                   </div>
 
@@ -1082,15 +1164,15 @@ async function sendMessage() {
                       }`}
                     >
                       {cart.within_budget
-                        ? "✓ Within your budget"
-                        : "⚠ Over your budget"}
+                        ? "\u2713 Within your budget"
+                        : "\u26A0 Over your budget"}
                     </span>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="my-8 text-center">
-                <div className="mb-3 text-5xl">🛒</div>
+                <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f1f5e7] text-3xl">{"\uD83D\uDED2"}</div>
 
                 <h3 className="font-semibold">
                   Your cart is empty
@@ -1105,7 +1187,7 @@ async function sendMessage() {
             {/* Dietary Protection */}
             <div className="mt-6 rounded-2xl bg-[#f5f8ec] p-4">
               <p className="text-sm font-semibold">
-                🌱 Dietary protection
+                 Dietary protection
               </p>
 
               <p className="mt-1 text-xs leading-5 text-gray-500">
@@ -1137,10 +1219,10 @@ async function sendMessage() {
 
             {/* Order Preview */}
             {orderPreview && (
-              <div className="mt-5 rounded-2xl border border-[#d9e6b5] bg-[#f8faef] p-4">
+              <div className="mt-5 rounded-3xl border border-[#dce7c5] bg-gradient-to-br from-[#f8faef] to-white p-5 shadow-sm">
 
                 <h3 className="text-lg font-semibold">
-                  📋 Review your order
+                  Review your order
                 </h3>
 
                 <p className="mt-1 text-xs text-gray-500">
@@ -1164,7 +1246,7 @@ async function sendMessage() {
                       </div>
 
                       <span className="shrink-0 font-bold text-[#34452a]">
-                        ₹{item.subtotal}
+                        Rs.{item.subtotal}
                       </span>
                     </div>
                   ))}
@@ -1173,7 +1255,7 @@ async function sendMessage() {
                 <div className="mt-4 border-t border-gray-200 pt-4">
                   <div className="flex justify-between font-bold">
                     <span>Total</span>
-                    <span>₹{orderPreview.total}</span>
+                    <span>Rs.{orderPreview.total}</span>
                   </div>
                 </div>
 
@@ -1205,10 +1287,10 @@ async function sendMessage() {
 
             {/* Successful Order */}
             {placedOrder && (
-              <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4">
+              <div className="mt-5 rounded-3xl border border-[#cfe5c8] bg-gradient-to-br from-[#f0f9ed] to-white p-5 shadow-sm">
 
                 <h3 className="font-semibold text-green-800">
-                  🎉 Order placed successfully!
+                  Order placed successfully!
                 </h3>
 
                 <p className="mt-3 break-all text-sm text-gray-700">
@@ -1220,15 +1302,15 @@ async function sendMessage() {
                 </p>
 
                 <p className="mt-2 text-sm font-semibold text-gray-800">
-                  Total: ₹{placedOrder.total}
+                  Total: Rs.{placedOrder.total}
                 </p>
               </div>
             )}
 
             {/* Order Tracking */}
             {placedOrder && (
-              <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4">
-                <h3 className="text-lg font-semibold">📦 Track your order</h3>
+              <div className="mt-5 rounded-3xl border border-[#e8eadf] bg-white p-5 shadow-[0_6px_24px_rgba(45,55,35,0.05)]">
+                <h3 className="text-lg font-semibold">Track your order</h3>
 
                 <p className="mt-1 break-all text-xs text-gray-500">
                   Order ID: {placedOrder.order_id}
@@ -1251,13 +1333,13 @@ async function sendMessage() {
                 )}
 
                 {tracking && (
-                  <div className="mt-4 rounded-xl bg-[#f5f8ec] p-4">
+                  <div className="mt-4 rounded-2xl border border-[#e8eadf] bg-gradient-to-br from-[#f5f8ec] to-white p-4">
                     <p className="text-xs text-gray-500">Current status</p>
                     <p className="mt-1 text-lg font-bold">
                       {tracking.status.replaceAll("_", " ")}
                     </p>
                     <p className="mt-2 text-sm text-gray-600">
-                      Total: ₹{tracking.total}
+                      Total: Rs.{tracking.total}
                     </p>
 
                     {tracking.status === "CANCELLED" ? (
@@ -1289,7 +1371,7 @@ async function sendMessage() {
                                     : "bg-gray-200 text-gray-500"
                                 }`}
                               >
-                                {completed ? "✓" : index + 1}
+                                {completed ? "?" : index + 1}
                               </span>
                               <span className="text-sm">
                                 {status.replaceAll("_", " ")}
@@ -1319,10 +1401,9 @@ async function sendMessage() {
       </div>
 
       <footer className="pb-6 text-center text-xs text-gray-400">
-        Twiggy Genie · Powered by AI and Model Context Protocol
+        Twiggy Genie | Powered by AI and Model Context Protocol
       </footer>
 
     </main>
   );
 }
-

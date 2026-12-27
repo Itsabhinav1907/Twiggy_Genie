@@ -182,6 +182,11 @@ CART OPERATION SAFETY:
 
 TOOL SELECTION:
 - Use search_restaurants to find restaurants.
+- Always pass the requested restaurant count through the limit argument.
+- If the user asks for 3 restaurants, pass limit=3; if they ask for 5, pass limit=5.
+- If no count is specified, use limit=10.
+- Never request more than 50 restaurants.
+- Do not display more restaurants than the user requested.
 - Use get_menu to retrieve a restaurant's dishes.
 - Use add_to_cart to add or remove dishes.
 - For removal, use quantity=0 with the exact dish ID.
