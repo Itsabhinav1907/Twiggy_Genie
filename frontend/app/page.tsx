@@ -479,6 +479,7 @@ async function sendMessage() {
     }
   }
 
+  
   // Fetch the latest status for the placed order
   async function handleTrackOrder() {
     if (!token || !placedOrder || trackingLoading) return;
@@ -493,8 +494,6 @@ async function sendMessage() {
     setTrackingError("");
 
     try {
-      await simulateOrderStatus(token, placedOrder.order_id);
-
       const result = await trackOrder(token, placedOrder.order_id);
       setTracking(result);
     } catch (error) {
